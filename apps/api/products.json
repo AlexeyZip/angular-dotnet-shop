@@ -1,0 +1,5 @@
+[
+  { "Id": 101, "Name": "Keyboard", "Price": 100, "Category": "Accessories" },
+  { "Id": 202, "Name": "Mouse", "Price": 19.99, "Category": "Accessories" },
+  { "Id": 303, "Name": "Monitor", "Price": 190, "Category": "Displays" }
+]

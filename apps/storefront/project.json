@@ -53,6 +53,9 @@
       },
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
+      "options": {
+        "proxyConfig": "apps/storefront/proxy.conf.json"
+      },
       "configurations": {
         "production": {
           "buildTarget": "storefront:build:production"

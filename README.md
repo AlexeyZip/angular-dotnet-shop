@@ -8,7 +8,27 @@
 
 ## Run tasks
 
-To run the dev server for your app, use:
+Run commands from the workspace root. Requires Node.js/npm and the .NET 10 SDK.
+
+Start both the Angular frontend and .NET API with file watching:
+
+```sh
+npm start
+```
+
+`npm run dev` starts both servers too. Press Ctrl+C to stop them.
+
+Start each server separately:
+
+```sh
+npm run dev:front
+npm run dev:back
+```
+
+Frontend: http://localhost:4200. API: http://localhost:5243.
+The frontend proxies `/api/**` requests to the API.
+
+You can also run the frontend directly with Nx:
 
 ```sh
 npx nx serve storefront

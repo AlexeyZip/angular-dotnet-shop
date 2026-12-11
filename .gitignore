@@ -4,6 +4,8 @@
 dist
 tmp
 out-tsc
+**/bin/
+**/obj/
 
 # dependencies
 node_modules
@@ -45,5 +47,7 @@ Thumbs.db
 .claude/settings.local.json
 
 .angular
+
+.env
 
 __screenshots__/

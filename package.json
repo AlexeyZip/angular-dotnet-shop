@@ -2,7 +2,12 @@
   "name": "@angular-dotnet-shop/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "start": "npm run dev",
+    "dev": "nx run-many --target=serve --projects=storefront,api --parallel=2 --outputStyle=stream",
+    "dev:front": "nx serve storefront",
+    "dev:back": "nx serve api"
+  },
   "private": true,
   "dependencies": {
     "@angular/common": "~22.2.0",
