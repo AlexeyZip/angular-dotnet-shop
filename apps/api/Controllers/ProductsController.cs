@@ -172,4 +172,25 @@ public class ProductsController : ControllerBase
 
         return Ok(product);
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteProduct(
+    [FromRoute] int id,
+    CancellationToken cancellationToken)
+    {
+        Product? product = await _db.Products
+            .FirstOrDefaultAsync(
+                product => product.Id == id,
+                cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        _db.Products.Remove(product);
+        await _db.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
 }
