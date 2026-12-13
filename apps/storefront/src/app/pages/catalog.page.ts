@@ -1,10 +1,11 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { CatalogApiService } from '../services/catalog-api.service';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-catalog-page',
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, RouterLink],
   template: `
     <h1>Каталог</h1>
 
@@ -17,6 +18,7 @@ import { CatalogApiService } from '../services/catalog-api.service';
         @for (product of response.items; track product.id) {
           <li>
             {{ product.name }} — {{ product.price }} ({{ product.category }})
+            <a [routerLink]="['/catalog', product.id, 'edit']">Редактировать</a>
           </li>
         } @empty {
           <li>На этой странице нет товаров.</li>

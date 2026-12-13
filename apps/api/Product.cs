@@ -32,5 +32,17 @@ public class Product
 
         Price = newPrice;
     }
+
+    public void UpdateDetails(
+    string name,
+    decimal price,
+    string category)
+    {
+        ChangePrice(price);
+
+        Name = name;
+        Category = category;
+
+    }
 }
 

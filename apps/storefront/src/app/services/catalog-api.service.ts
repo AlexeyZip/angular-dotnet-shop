@@ -25,6 +25,10 @@ export interface CreateProductRequest {
 export class CatalogApiService {
   private readonly http = inject(HttpClient);
 
+  getProduct(id: number) {
+    return this.http.get<Product>(`/api/products/${id}`);
+  }
+
   getProducts(page = 1, pageSize = 10) {
     return this.http.get<ProductsPage>('/api/products', {
       params: { page, pageSize },
@@ -33,5 +37,9 @@ export class CatalogApiService {
 
   createProduct(request: CreateProductRequest) {
     return this.http.post<Product>('/api/products', request);
+  }
+
+  updateProduct(id: number, request: CreateProductRequest) {
+    return this.http.put<Product>(`/api/products/${id}`, request);
   }
 }

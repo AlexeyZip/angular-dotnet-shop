@@ -128,4 +128,48 @@ public class ProductsController : ControllerBase
             new { id = product.Id },
             product);
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateProduct(
+     [FromRoute] int id,
+     [FromBody] UpdateProductRequest request,
+     CancellationToken cancellationToken)
+    {
+
+        Product? product = await _db.Products
+            .FirstOrDefaultAsync(
+                product => product.Id == id,
+                cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        if (request.Price is null || request.Price < 0m)
+        {
+            ModelState.AddModelError(
+                nameof(request.Price),
+                "Цена должна быть не меньше нуля.");
+
+            return ValidationProblem(ModelState);
+        }
+
+        decimal price = request.Price.Value;
+
+        if (price >= 10000000000000000m || decimal.Round(price, 2) != price)
+        {
+            ModelState.AddModelError(
+                nameof(request.Price),
+                "Цена должна соответствовать формату numeric(18,2).");
+
+            return ValidationProblem(ModelState);
+        }
+
+        product.UpdateDetails(request.Name, request.Price.Value, request.Category);
+
+        await _db.SaveChangesAsync(cancellationToken);
+
+        return Ok(product);
+    }
 }
