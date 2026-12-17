@@ -14,6 +14,8 @@ export interface ProductsPage {
   totalCount: number;
   page: number;
   pageSize: number;
+  maxPrice?: number;
+  search?: string;
 }
 
 export interface CreateProductRequest {
@@ -30,9 +32,19 @@ export class CatalogApiService {
     return this.http.get<Product>(`/api/products/${id}`);
   }
 
-  getProducts(page = 1, pageSize = 10): Observable<ProductsPage> {
+  getProducts(
+    page = 1,
+    pageSize = 2,
+    maxPrice: number | null = null,
+    search: string = '',
+  ): Observable<ProductsPage> {
     return this.http.get<ProductsPage>('/api/products', {
-      params: { page, pageSize },
+      params: {
+        page,
+        pageSize,
+        ...(maxPrice !== null ? { maxPrice } : {}),
+        ...(search !== null ? { search } : {}),
+      },
     });
   }
 
