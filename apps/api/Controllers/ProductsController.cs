@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Shop.Api.Data;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Shop.Api.Controllers;
 
@@ -88,6 +89,7 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
+    [Authorize(Roles = "shop-admin")]
     [HttpPost]
     public async Task<IActionResult> CreateProduct(
     [FromBody] CreateProductRequest request,
@@ -129,6 +131,7 @@ public class ProductsController : ControllerBase
             product);
     }
 
+    [Authorize(Roles = "shop-admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateProduct(
      [FromRoute] int id,
@@ -173,6 +176,7 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
+    [Authorize(Roles = "shop-admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteProduct(
     [FromRoute] int id,

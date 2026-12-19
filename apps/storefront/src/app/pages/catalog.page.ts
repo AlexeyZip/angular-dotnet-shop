@@ -12,12 +12,24 @@ import {
   tap,
 } from 'rxjs';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-catalog-page',
   imports: [AsyncPipe, RouterLink, ReactiveFormsModule],
   template: `
     <h1>Каталог</h1>
+
+    @if (auth.status() === 'signed-in') {
+      <button type="button" (click)="auth.logout()">Выйти</button>
+    } @else if (auth.status() === 'guest') {
+      <button type="button" (click)="auth.login()">Войти</button>
+    } @else {
+      <p role="status">Вход временно недоступен.</p>
+    }
+
+    <button type="button" (click)="loadProfile()">Проверить вход</button>
+    <p role="status">{{ profileMessage() }}</p>
 
     <form (submit)="$event.preventDefault(); applyFilters()">
       <label>
@@ -52,14 +64,18 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
         @for (product of response.items; track product.id) {
           <li>
             {{ product.name }} — {{ product.price }} ({{ product.category }})
-            <a [routerLink]="['/catalog', product.id, 'edit']">Редактировать</a>
-            <button
-              type="button"
-              [disabled]="deletingId() !== null"
-              (click)="deleteProduct(product)"
-            >
-              {{ deletingId() === product.id ? 'Удаляем…' : 'Удалить' }}
-            </button>
+            @if (auth.canManageCatalog()) {
+              <a [routerLink]="['/catalog', product.id, 'edit']"
+                >Редактировать</a
+              >
+              <button
+                type="button"
+                [disabled]="deletingId() !== null"
+                (click)="deleteProduct(product)"
+              >
+                {{ deletingId() === product.id ? 'Удаляем…' : 'Удалить' }}
+              </button>
+            }
           </li>
         } @empty {
           <li>На этой странице нет товаров.</li>
@@ -92,6 +108,7 @@ export class CatalogPage {
   private readonly catalogApi = inject(CatalogApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  readonly auth = inject(AuthService);
 
   readonly maxPriceControl = new FormControl<number | null>(
     null,
@@ -99,6 +116,7 @@ export class CatalogPage {
   );
 
   readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly profileMessage = signal('');
 
   private readonly refreshCatalog$ = new Subject<void>();
   readonly productsPage$ = this.route.queryParamMap.pipe(
@@ -185,5 +203,14 @@ export class CatalogPage {
         next: () => this.refreshCatalog$.next(),
         error: () => this.deleteError.set('Не удалось удалить товар.'),
       });
+  }
+
+  async loadProfile(): Promise<void> {
+    try {
+      const { userId } = await this.auth.getCurrentUser();
+      this.profileMessage.set(`ID пользователя: ${userId}`);
+    } catch {
+      this.profileMessage.set('Не удалось загрузить профиль.');
+    }
   }
 }
