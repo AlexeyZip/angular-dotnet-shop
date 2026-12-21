@@ -13,6 +13,8 @@ import {
 } from 'rxjs';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../auth.service';
+import { Store } from '@ngrx/store';
+import { addToCart, selectTotalQuantity } from '../cart/cart.store';
 
 @Component({
   selector: 'app-catalog-page',
@@ -75,6 +77,9 @@ import { AuthService } from '../auth.service';
               >
                 {{ deletingId() === product.id ? 'Удаляем…' : 'Удалить' }}
               </button>
+              <button type="button" (click)="addProduct(product)">
+                В корзину
+              </button>
             }
           </li>
         } @empty {
@@ -109,6 +114,7 @@ export class CatalogPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly auth = inject(AuthService);
+  private readonly store = inject(Store);
 
   readonly maxPriceControl = new FormControl<number | null>(
     null,
@@ -203,6 +209,10 @@ export class CatalogPage {
         next: () => this.refreshCatalog$.next(),
         error: () => this.deleteError.set('Не удалось удалить товар.'),
       });
+  }
+
+  addProduct(product: Product): void {
+    this.store.dispatch(addToCart({ product }));
   }
 
   async loadProfile(): Promise<void> {
