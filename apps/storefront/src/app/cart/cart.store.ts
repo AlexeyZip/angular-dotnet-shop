@@ -13,10 +13,20 @@ type CartProduct = {
   price: number;
 };
 
-export type CartItem = CartProduct & { quantity: number };
+export type CartItem = CartProduct & {
+  quantity: number;
+};
 
-const initialState: { items: CartItem[] } = {
+type CartState = {
+  items: CartItem[];
+  loading: boolean;
+  loadFailed: boolean;
+};
+
+const initialState: CartState = {
   items: [],
+  loading: false,
+  loadFailed: false,
 };
 
 export const addToCart = createAction(
@@ -37,6 +47,25 @@ export const removeFromCart = createAction(
 export const restoreCart = createAction(
   '[Cart Storage] Restore Cart',
   props<{ items: CartItem[] }>(),
+);
+
+export const loadServerCart = createAction('[Cart] Load Server Cart');
+
+export const serverCartLoaded = createAction(
+  '[Cart API] Cart Loaded',
+  props<{ items: CartItem[] }>(),
+);
+
+export const serverCartLoadFailed = createAction('[Cart API] Cart Load Failed');
+
+export const saveServerCartQuantity = createAction(
+  '[Cart] Save Server Item Quantity',
+  props<{ id: number; quantity: number }>(),
+);
+
+export const removeServerCartItem = createAction(
+  '[Cart] Remove Server Item',
+  props<{ id: number }>(),
 );
 
 export const cartFeature = createFeature({
@@ -77,6 +106,27 @@ export const cartFeature = createFeature({
       items: state.items.filter((item) => item.id !== id),
     })),
     on(restoreCart, (state, { items }) => ({ ...state, items })),
+    on(loadServerCart, (state) => ({
+      ...state,
+      loading: true,
+      loadFailed: false,
+    })),
+    on(serverCartLoaded, (state, { items }) => ({
+      ...state,
+      items,
+      loading: false,
+      loadFailed: false,
+    })),
+    on(serverCartLoadFailed, (state) => ({
+      ...state,
+      loading: false,
+      loadFailed: true,
+    })),
+    on(saveServerCartQuantity, removeServerCartItem, (state) => ({
+      ...state,
+      loading: true,
+      loadFailed: false,
+    })),
   ),
 });
 
@@ -89,4 +139,10 @@ export const selectCartSubtotal = createSelector(
   cartFeature.selectItems,
   (items) =>
     items.reduce((total, item) => total + item.price * item.quantity, 0),
+);
+
+export const selectCartBlocked = createSelector(
+  cartFeature.selectLoading,
+  cartFeature.selectLoadFailed,
+  (loading, loadFailed) => loading || loadFailed,
 );

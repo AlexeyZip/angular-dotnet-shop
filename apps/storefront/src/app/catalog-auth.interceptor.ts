@@ -8,7 +8,13 @@ export const catalogAuthInterceptor: HttpInterceptorFn = (request, next) => {
     ['POST', 'PUT', 'DELETE'].includes(request.method) &&
     /^\/api\/products(?:\/\d+)?$/.test(request.url);
 
-  if (!isProductWrite) {
+  const isCartRequest =
+    (request.method === 'GET' && request.url === '/api/cart') ||
+    (request.method === 'POST' && request.url === '/api/cart/merge') ||
+    (['PUT', 'DELETE'].includes(request.method) &&
+      /^\/api\/cart\/items\/\d+$/.test(request.url));
+
+  if (!isProductWrite && !isCartRequest) {
     return next(request);
   }
 

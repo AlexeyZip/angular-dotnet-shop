@@ -14,7 +14,13 @@ import {
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../auth.service';
 import { Store } from '@ngrx/store';
-import { addToCart, selectTotalQuantity } from '../cart/cart.store';
+import {
+  addToCart,
+  cartFeature,
+  saveServerCartQuantity,
+  selectCartBlocked,
+  selectTotalQuantity,
+} from '../cart/cart.store';
 
 @Component({
   selector: 'app-catalog-page',
@@ -77,10 +83,10 @@ import { addToCart, selectTotalQuantity } from '../cart/cart.store';
               >
                 {{ deletingId() === product.id ? 'Удаляем…' : 'Удалить' }}
               </button>
-              <button type="button" (click)="addProduct(product)">
-                В корзину
-              </button>
             }
+            <button type="button" (click)="addProduct(product)">
+              В корзину
+            </button>
           </li>
         } @empty {
           <li>На этой странице нет товаров.</li>
@@ -123,6 +129,8 @@ export class CatalogPage {
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly profileMessage = signal('');
+  readonly cartItems = this.store.selectSignal(cartFeature.selectItems);
+  readonly cartBlocked = this.store.selectSignal(selectCartBlocked);
 
   private readonly refreshCatalog$ = new Subject<void>();
   readonly productsPage$ = this.route.queryParamMap.pipe(
@@ -212,6 +220,20 @@ export class CatalogPage {
   }
 
   addProduct(product: Product): void {
+    if (this.cartBlocked()) return;
+
+    if (this.auth.status() === 'signed-in') {
+      const current = this.cartItems().find((item) => item.id === product.id);
+
+      this.store.dispatch(
+        saveServerCartQuantity({
+          id: product.id,
+          quantity: (current?.quantity ?? 0) + 1,
+        }),
+      );
+      return;
+    }
+
     this.store.dispatch(addToCart({ product }));
   }
 

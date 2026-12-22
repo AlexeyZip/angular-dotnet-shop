@@ -6,33 +6,71 @@ import { cartFeature, restoreCart, type CartItem } from './cart.store';
 
 const storageKey = 'storefront.cart.v1';
 
+type GuestCartSnapshot = {
+  mergeId: string;
+  items: CartItem[];
+};
+
 export function initCartPersistence(): void {
   const store = inject(Store);
   const destroyRef = inject(DestroyRef);
 
-  store.dispatch(restoreCart({ items: readCart() }));
+  store.dispatch(restoreCart({ items: readGuestCart()?.items ?? [] }));
 
   store
     .select(cartFeature.selectItems)
     .pipe(skip(1), takeUntilDestroyed(destroyRef))
     .subscribe((items) => {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(items));
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({ mergeId: crypto.randomUUID(), items }),
+        );
       } catch {
-        // Корзина продолжает работать в памяти, если браузер запретил запись.
+        // Гостевая корзина продолжит работать в памяти.
       }
     });
 }
 
-function readCart(): CartItem[] {
+export function readGuestCart(): GuestCartSnapshot | null {
   try {
     const raw = localStorage.getItem(storageKey);
-    if (raw === null) return [];
+    if (raw === null) return null;
 
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
+
+    // Старый формат корзины был обычным массивом.
+    if (Array.isArray(parsed)) {
+      const snapshot = {
+        mergeId: crypto.randomUUID(),
+        items: parsed.filter(isCartItem),
+      };
+
+      localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      return snapshot;
+    }
+
+    if (typeof parsed !== 'object' || parsed === null) return null;
+
+    const { mergeId, items } = parsed as Partial<GuestCartSnapshot>;
+
+    if (typeof mergeId !== 'string' || !Array.isArray(items)) {
+      return null;
+    }
+
+    return { mergeId, items: items.filter(isCartItem) };
   } catch {
-    return [];
+    return null;
+  }
+}
+
+export function clearGuestCart(mergeId: string): void {
+  try {
+    if (readGuestCart()?.mergeId === mergeId) {
+      localStorage.removeItem(storageKey);
+    }
+  } catch {
+    // При следующей попытке сервер распознает тот же mergeId.
   }
 }
 

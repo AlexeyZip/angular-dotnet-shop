@@ -10,6 +10,8 @@ public class ShopDbContext : DbContext
     }
 
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<CartMerge> CartMerges => Set<CartMerge>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +36,21 @@ public class ShopDbContext : DbContext
             entity.Property(product => product.Category)
                 .IsRequired()
                 .HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(item => new { item.UserId, item.ProductId });
+
+            entity.HasOne<Product>()
+                .WithMany()
+                .HasForeignKey(item => item.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CartMerge>(entity =>
+        {
+            entity.HasKey(merge => new { merge.UserId, merge.MergeId });
         });
     }
 }
