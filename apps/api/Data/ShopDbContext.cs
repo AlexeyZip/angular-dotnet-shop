@@ -12,6 +12,8 @@ public class ShopDbContext : DbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<CartMerge> CartMerges => Set<CartMerge>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,6 +44,9 @@ public class ShopDbContext : DbContext
         {
             entity.HasKey(item => new { item.UserId, item.ProductId });
 
+            entity.Property(item => item.Version)
+                .IsRowVersion();
+
             entity.HasOne<Product>()
                 .WithMany()
                 .HasForeignKey(item => item.ProductId)
@@ -51,6 +56,21 @@ public class ShopDbContext : DbContext
         modelBuilder.Entity<CartMerge>(entity =>
         {
             entity.HasKey(merge => new { merge.UserId, merge.MergeId });
+        });
+
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.HasMany(order => order.Items)
+            .WithOne()
+            .HasForeignKey(item => item.OrderId);
+        });
+
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(item => new { item.OrderId, item.ProductId });
+
+            entity.Property(product => product.UnitPrice)
+                .HasPrecision(18, 2);
         });
     }
 }

@@ -25,7 +25,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
     provideHttpClient(withInterceptors([catalogAuthInterceptor])),
-    provideEffects({ loadServerCartEffect }),
     provideEffects({ loadServerCartEffect, writeServerCartEffect }),
     provideAppInitializer(async () => {
       const auth = inject(AuthService);
